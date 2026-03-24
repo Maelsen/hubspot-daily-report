@@ -60,7 +60,7 @@ function buildReportHtml(changes, dateStr, timezone, reportTitle = 'Tagesbericht
     .map(
       (c, i) => `
     <tr style="background: ${i % 2 === 0 ? '#ffffff' : '#f9fafb'};">
-      <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6; white-space: nowrap;">${formatTime(c.timestamp, timezone)}</td>
+      <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6; white-space: nowrap;">${reportTitle === 'Wochenbericht' ? formatDate(c.timestamp, timezone) + ' ' : ''}${formatTime(c.timestamp, timezone)}</td>
       <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6;">${c.changedBy}</td>
       <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6; font-weight: 500;">${c.dealName}</td>
       <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6;">
