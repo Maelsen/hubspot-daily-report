@@ -56,19 +56,10 @@ function buildReportHtml(changes, dateStr, timezone, reportTitle = 'Tagesbericht
     )
     .join('');
 
+  const ts = reportTitle === 'Wochenbericht';
   const detailRows = changes
     .map(
-      (c, i) => `
-    <tr style="background: ${i % 2 === 0 ? '#ffffff' : '#f9fafb'};">
-      <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6; white-space: nowrap;">${reportTitle === 'Wochenbericht' ? formatDate(c.timestamp, timezone) + ' ' : ''}${formatTime(c.timestamp, timezone)}</td>
-      <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6;">${c.changedBy}</td>
-      <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6; font-weight: 500;">${c.dealName}</td>
-      <td style="padding: 10px 12px; border-bottom: 1px solid #f3f4f6;">
-        <span style="color: #6b7280;">${c.fromStage}</span>
-        <span style="color: #2563eb; font-weight: 600;"> → </span>
-        <span style="color: #059669; font-weight: 500;">${c.toStage}</span>
-      </td>
-    </tr>`
+      (c, i) => `<tr${i % 2 ? ' style="background:#f9fafb"' : ''}><td style="padding:6px 8px;white-space:nowrap">${ts ? formatDate(c.timestamp, timezone) + ' ' : ''}${formatTime(c.timestamp, timezone)}</td><td style="padding:6px 8px">${c.changedBy}</td><td style="padding:6px 8px"><b>${c.dealName}</b></td><td style="padding:6px 8px"><span style="color:#888">${c.fromStage}</span> → <span style="color:#059669">${c.toStage}</span></td></tr>`
     )
     .join('');
 
