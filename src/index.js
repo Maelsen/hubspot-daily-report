@@ -18,7 +18,8 @@ async function main() {
     .map((s) => s.trim())
     .filter(Boolean);
 
-  console.log(`Starte HubSpot Tagesbericht...`);
+  const reportTitle = process.env.REPORT_TITLE || 'Tagesbericht';
+  console.log(`Starte HubSpot ${reportTitle}...`);
   console.log(`Pipeline: ${pipelineName}`);
   console.log(`Timezone: ${timezone}`);
   if (excludedStages.length > 0) {
@@ -79,8 +80,8 @@ async function main() {
   }
 
   // 7. HTML E-Mail rendern
-  const subject = `HubSpot Tagesbericht - ${formattedDate}`;
-  const html = buildReportHtml(changes, formattedDate, timezone);
+  const subject = `HubSpot ${reportTitle} - ${formattedDate}`;
+  const html = buildReportHtml(changes, formattedDate, timezone, reportTitle);
 
   // 8. E-Mail senden
   console.log(`Sende E-Mail an ${process.env.EMAIL_TO}...`);

@@ -22,7 +22,7 @@ function buildSummaryStats(changes) {
   };
 }
 
-function buildReportHtml(changes, dateStr, timezone) {
+function buildReportHtml(changes, dateStr, timezone, reportTitle = 'Tagesbericht') {
   const stats = buildSummaryStats(changes);
 
   if (changes.length === 0) {
@@ -32,7 +32,7 @@ function buildReportHtml(changes, dateStr, timezone) {
 <head><meta charset="utf-8"></head>
 <body style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; color: #333;">
   <div style="background: #2563eb; color: white; padding: 24px; border-radius: 8px 8px 0 0;">
-    <h1 style="margin: 0; font-size: 20px;">HubSpot Tagesbericht</h1>
+    <h1 style="margin: 0; font-size: 20px;">HubSpot ${reportTitle}</h1>
     <p style="margin: 4px 0 0; opacity: 0.9;">LinkedIn Pipeline - ${dateStr}</p>
   </div>
   <div style="border: 1px solid #e5e7eb; border-top: none; padding: 32px; border-radius: 0 0 8px 8px; text-align: center;">
@@ -80,7 +80,7 @@ function buildReportHtml(changes, dateStr, timezone) {
 
   <!-- Header -->
   <div style="background: #2563eb; color: white; padding: 24px; border-radius: 8px 8px 0 0;">
-    <h1 style="margin: 0; font-size: 20px;">HubSpot Tagesbericht</h1>
+    <h1 style="margin: 0; font-size: 20px;">HubSpot ${reportTitle}</h1>
     <p style="margin: 4px 0 0; opacity: 0.9;">LinkedIn Pipeline - ${dateStr}</p>
   </div>
 
@@ -144,7 +144,7 @@ function buildReportHtml(changes, dateStr, timezone) {
   </div>
 
   <p style="text-align: center; font-size: 12px; color: #9ca3af; margin-top: 16px;">
-    Automatisch generiert &bull; HubSpot Tagesbericht
+    Automatisch generiert &bull; HubSpot ${reportTitle}
   </p>
 </body>
 </html>`;
