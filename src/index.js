@@ -46,7 +46,7 @@ async function main() {
 
   // 2. Pipeline-Stages holen
   console.log('Lade Pipeline-Stufen...');
-  const { pipelineId, stageMap } = await getPipelineStages(pipelineName);
+  const { pipelineId, stageMap, allStagesMap } = await getPipelineStages(pipelineName);
   console.log(`Pipeline gefunden (ID: ${pipelineId}), ${stageMap.size} Stufen`);
 
   // 3. Owners holen
@@ -74,7 +74,8 @@ async function main() {
       endMs,
       stageMap,
       ownerMap,
-      excludedStages
+      excludedStages,
+      allStagesMap
     );
     console.log(`${changes.length} Stage-Aenderungen gefunden (nach Ausschluss-Filter)`);
   }

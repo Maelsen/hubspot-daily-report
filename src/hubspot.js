@@ -31,7 +31,18 @@ async function getPipelineStages(pipelineName) {
     });
   }
 
-  return { pipelineId: pipeline.id, stageMap };
+  // Build a map of ALL stages across ALL pipelines for resolving historical references
+  const allStagesMap = new Map();
+  for (const p of response.results) {
+    for (const stage of p.stages) {
+      allStagesMap.set(stage.id, {
+        label: stage.label,
+        pipelineLabel: p.label,
+      });
+    }
+  }
+
+  return { pipelineId: pipeline.id, stageMap, allStagesMap };
 }
 
 async function getOwners() {
@@ -116,7 +127,7 @@ async function getDealsWithHistory(dealIds) {
   return allResults;
 }
 
-function extractStageChanges(deals, startMs, endMs, stageMap, ownerMap, excludedStages = []) {
+function extractStageChanges(deals, startMs, endMs, stageMap, ownerMap, excludedStages = [], allStagesMap = new Map()) {
   const changes = [];
 
   for (const deal of deals) {
@@ -142,9 +153,13 @@ function extractStageChanges(deals, startMs, endMs, stageMap, ownerMap, excluded
       if (fromStageId === toStageId) continue;
 
       const fromLabel = fromStageId
-        ? stageMap.get(fromStageId)?.label || 'Unbekannte Stufe'
+        ? stageMap.get(fromStageId)?.label
+          || allStagesMap.get(fromStageId)?.label
+          || `Stufe ${fromStageId}`
         : 'Neu erstellt';
-      const toLabel = stageMap.get(toStageId)?.label || 'Unbekannte Stufe';
+      const toLabel = stageMap.get(toStageId)?.label
+        || allStagesMap.get(toStageId)?.label
+        || `Stufe ${toStageId}`;
 
       // Skip only if the TARGET stage matches an excluded pattern
       // (moves FROM an excluded stage TO another stage are still shown)
