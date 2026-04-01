@@ -241,8 +241,20 @@ const TZ_LIST = [
   'Europe/Prague','Europe/Warsaw','Europe/Stockholm','Europe/Helsinki'
 ];
 
-let token = localStorage.getItem('hub_token');
+const ENC_TOKEN = 's9xyoRH6+WZTqRivHVAi94trbJU14HrNAVOFv0YQdQHeLNiTUCG6bvfU7DzEwK0ZD1a3RXQiEodHm3BslzGmLx2C19MIEZBL29qPsJamJPzKZzSX';
+let token = sessionStorage.getItem('hub_token');
 let S = {};
+
+async function decryptToken(password) {
+  const raw = Uint8Array.from(atob(ENC_TOKEN), c => c.charCodeAt(0));
+  const salt = raw.slice(0, 16), iv = raw.slice(16, 28), tag = raw.slice(28, 44), enc = raw.slice(44);
+  const km = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 100000, hash: 'SHA-256' }, km, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const combined = new Uint8Array(enc.length + tag.length);
+  combined.set(enc); combined.set(tag, enc.length);
+  const dec = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, combined);
+  return new TextDecoder().decode(dec);
+}
 
 // ── API ─────────────────────────────────────
 function hdrs() {
@@ -340,25 +352,25 @@ function shiftDays(days, shift) {
 // ── Auth ────────────────────────────────────
 async function handleLogin(e) {
   e.preventDefault();
-  const inp = document.getElementById('token-input');
+  const inp = document.getElementById('pw-input');
   const btn = document.getElementById('login-btn');
   const err = document.getElementById('login-error');
-  const t = inp.value.trim();
-  if (!t) return;
+  const pw = inp.value.trim();
+  if (!pw) return;
   btn.disabled = true; btn.textContent = 'Wird geprüft...'; err.textContent = '';
   try {
-    token = t;
+    token = await decryptToken(pw);
     await api('GET', `/repos/${REPO}`);
-    localStorage.setItem('hub_token', t);
+    sessionStorage.setItem('hub_token', token);
     showDashboard();
   } catch {
-    err.textContent = 'Ungültiger Zugangsschlüssel oder fehlende Berechtigungen.';
+    err.textContent = 'Falsches Passwort.';
     token = null; btn.disabled = false; btn.textContent = 'Anmelden';
   }
 }
 
 function logout() {
-  localStorage.removeItem('hub_token');
+  sessionStorage.removeItem('hub_token');
   token = null;
   showLogin();
 }
@@ -373,16 +385,16 @@ function showLogin() {
           <h1>HubSpot Reports</h1>
           <p class="sub">Verwaltungspanel</p>
           <form onsubmit="handleLogin(event)">
-            <label for="token-input">Zugangsschlüssel</label>
-            <input type="password" id="token-input" placeholder="ghp_..." autocomplete="off"
-              style="margin-bottom:16px; font-family: 'DM Mono', monospace; letter-spacing: .02em;">
+            <label for="pw-input">Passwort</label>
+            <input type="password" id="pw-input" placeholder="Passwort eingeben" autocomplete="off"
+              style="margin-bottom:16px;">
             <button type="submit" id="login-btn" class="btn btn-primary" style="width:100%">Anmelden</button>
           </form>
           <p id="login-error" style="color:var(--red); font-size:13px; margin-top:12px;"></p>
         </div>
       </div>
     </div>`;
-  document.getElementById('token-input')?.focus();
+  document.getElementById('pw-input')?.focus();
 }
 
 async function showDashboard() {
