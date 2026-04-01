@@ -14,7 +14,9 @@ on:
 
 jobs:
   daily-report:
-    if: github.event.schedule == '0 16 * * 1-5' || (github.event_name == 'workflow_dispatch' && github.event.inputs.report_type != 'weekly')
+    if: |
+      (github.event_name == 'workflow_dispatch' || vars.PAUSED != 'true') &&
+      (github.event.schedule == '0 16 * * 1-5' || (github.event_name == 'workflow_dispatch' && github.event.inputs.report_type != 'weekly'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,14 +29,16 @@ jobs:
         env:
           HUBSPOT_ACCESS_TOKEN: ${{ secrets.HUBSPOT_ACCESS_TOKEN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          EMAIL_TO: ${{ secrets.EMAIL_TO }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
-          PIPELINE_NAME: ${{ secrets.PIPELINE_NAME }}
-          EXCLUDED_STAGES: ${{ secrets.EXCLUDED_STAGES }}
-          TIMEZONE: Europe/Berlin
+          EMAIL_TO: ${{ vars.EMAIL_TO }}
+          PIPELINE_NAME: ${{ vars.PIPELINE_NAME }}
+          EXCLUDED_STAGES: ${{ vars.EXCLUDED_STAGES }}
+          TIMEZONE: ${{ vars.TIMEZONE }}
 
   weekly-report:
-    if: github.event.schedule == '5 16 * * 5' || (github.event_name == 'workflow_dispatch' && github.event.inputs.report_type == 'weekly')
+    if: |
+      (github.event_name == 'workflow_dispatch' || vars.PAUSED != 'true') &&
+      (github.event.schedule == '5 16 * * 5' || (github.event_name == 'workflow_dispatch' && github.event.inputs.report_type == 'weekly'))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -47,10 +51,10 @@ jobs:
         env:
           HUBSPOT_ACCESS_TOKEN: ${{ secrets.HUBSPOT_ACCESS_TOKEN }}
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          EMAIL_TO: ${{ secrets.EMAIL_TO }}
           EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
-          PIPELINE_NAME: ${{ secrets.PIPELINE_NAME }}
-          EXCLUDED_STAGES: ${{ secrets.EXCLUDED_STAGES }}
+          EMAIL_TO: ${{ vars.EMAIL_TO }}
+          PIPELINE_NAME: ${{ vars.PIPELINE_NAME }}
+          EXCLUDED_STAGES: ${{ vars.EXCLUDED_STAGES }}
+          TIMEZONE: ${{ vars.TIMEZONE }}
           DAYS_BACK: '7'
           REPORT_TITLE: 'Wochenbericht'
-          TIMEZONE: Europe/Berlin

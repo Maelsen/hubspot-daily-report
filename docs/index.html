@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HubSpot Reports — Verwaltung</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --blue: #2563eb;
+      --blue-hover: #1d4ed8;
+      --blue-light: #eff6ff;
+      --green: #059669;
+      --green-light: #ecfdf5;
+      --amber: #d97706;
+      --amber-light: #fffbeb;
+      --red: #dc2626;
+      --red-light: #fef2f2;
+      --g50: #f8fafc; --g100: #f1f5f9; --g200: #e2e8f0; --g300: #cbd5e1;
+      --g400: #94a3b8; --g500: #64748b; --g600: #475569; --g700: #334155;
+      --g800: #1e293b; --g900: #0f172a;
+      --radius: 8px;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+    }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, sans-serif;
+      background: var(--g50); color: var(--g800);
+      font-size: 15px; line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ── Login ── */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center;
+      justify-content: center; padding: 20px;
+      background: linear-gradient(135deg, var(--g50) 0%, var(--g100) 100%);
+    }
+    .login-card {
+      width: 100%; max-width: 400px; background: white;
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      border: 1px solid var(--g200); overflow: hidden;
+      animation: fadeUp .3s ease;
+    }
+    .login-card .accent { height: 4px; background: var(--blue); }
+    .login-card .body { padding: 32px; }
+    .login-card h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .login-card .sub { color: var(--g500); font-size: 14px; margin-bottom: 24px; }
+
+    /* ── Form Elements ── */
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--g700); margin-bottom: 6px; }
+    input[type="text"], input[type="password"], input[type="email"],
+    input[type="time"], select {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--g300);
+      border-radius: 6px; font-family: inherit; font-size: 14px;
+      color: var(--g800); background: white; outline: none;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 10px 16px; border-radius: 6px; font-family: inherit;
+      font-size: 14px; font-weight: 600; cursor: pointer; border: none;
+      transition: all .15s; gap: 6px; white-space: nowrap;
+    }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .6; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: white; }
+    .btn-primary:hover:not(:disabled) { background: var(--blue-hover); }
+    .btn-secondary { background: white; color: var(--g700); border: 1px solid var(--g300); }
+    .btn-secondary:hover:not(:disabled) { background: var(--g50); }
+    .btn-sm { padding: 6px 12px; font-size: 13px; }
+
+    /* ── Nav ── */
+    .nav {
+      background: white; border-bottom: 1px solid var(--g200);
+      padding: 0 24px; height: 56px; display: flex;
+      align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 50;
+    }
+    .nav-brand { font-size: 16px; font-weight: 700; color: var(--g900); letter-spacing: -.02em; }
+
+    /* ── Main ── */
+    .main { max-width: 720px; margin: 0 auto; padding: 24px; }
+    #main > div { animation: fadeUp .3s ease backwards; }
+    #main > div:nth-child(2) { animation-delay: .04s; }
+    #main > div:nth-child(3) { animation-delay: .08s; }
+    #main > div:nth-child(4) { animation-delay: .12s; }
+    #main > div:nth-child(5) { animation-delay: .16s; }
+    #main > div:nth-child(6) { animation-delay: .2s; }
+
+    /* ── Cards ── */
+    .card {
+      background: white; border: 1px solid var(--g200);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm); margin-bottom: 16px;
+    }
+    .card-header {
+      padding: 16px 20px; border-bottom: 1px solid var(--g100);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .card-header h2 { font-size: 15px; font-weight: 700; color: var(--g900); }
+    .card-body { padding: 20px; }
+
+    /* ── Status ── */
+    .status { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .status-active .status-dot { background: var(--green); }
+    .status-active { color: var(--green); }
+    .status-paused .status-dot { background: var(--amber); }
+    .status-paused { color: var(--amber); }
+
+    /* ── Chips ── */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; background: var(--g100); border: 1px solid var(--g200);
+      border-radius: 20px; font-size: 13px; color: var(--g700);
+    }
+    .chip button {
+      display: flex; align-items: center; background: none; border: none;
+      color: var(--g400); cursor: pointer; padding: 0; font-size: 16px; line-height: 1;
+    }
+    .chip button:hover { color: var(--red); }
+
+    /* ── Inline Form ── */
+    .inline-form { display: flex; gap: 8px; }
+    .inline-form input, .inline-form select { flex: 1; }
+
+    /* ── Settings ── */
+    .setting-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0; border-bottom: 1px solid var(--g100);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-label { min-width: 140px; font-size: 13px; font-weight: 600; color: var(--g600); }
+    .setting-value { flex: 1; }
+
+    /* ── Schedule ── */
+    .schedule-block {
+      padding: 16px; background: var(--g50);
+      border-radius: 6px; margin-bottom: 12px; border: 1px solid var(--g100);
+    }
+    .schedule-block:last-of-type { margin-bottom: 0; }
+    .schedule-block h3 { font-size: 14px; font-weight: 600; color: var(--g700); margin-bottom: 12px; }
+    .schedule-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .schedule-row:last-child { margin-bottom: 0; }
+    .schedule-label { font-size: 13px; color: var(--g500); min-width: 60px; }
+
+    /* ── Day Buttons ── */
+    .days { display: flex; gap: 6px; flex-wrap: wrap; }
+    .day-btn {
+      width: 40px; height: 34px; display: flex; align-items: center; justify-content: center;
+      border: 1px solid var(--g300); border-radius: 6px; background: white;
+      color: var(--g600); font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: all .15s; font-family: inherit;
+    }
+    .day-btn:hover { border-color: var(--blue); color: var(--blue); }
+    .day-btn.active { background: var(--blue); border-color: var(--blue); color: white; }
+
+    /* ── Actions ── */
+    .actions-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* ── Run List ── */
+    .run-list { list-style: none; }
+    .run-item {
+      display: flex; align-items: center; padding: 10px 0;
+      border-bottom: 1px solid var(--g100); font-size: 14px; gap: 12px;
+    }
+    .run-item:last-child { border-bottom: none; }
+    .run-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .run-dot.success { background: var(--green); }
+    .run-dot.failure { background: var(--red); }
+    .run-dot.running { background: var(--amber); animation: pulse 1.5s infinite; }
+    .run-dot.skipped { background: var(--g400); }
+    .run-date { color: var(--g500); font-size: 13px; min-width: 120px; }
+    .run-name { flex: 1; font-weight: 500; }
+    .run-link { color: var(--blue); text-decoration: none; font-size: 13px; }
+    .run-link:hover { text-decoration: underline; }
+
+    /* ── Toast ── */
+    .toast-container {
+      position: fixed; top: 16px; right: 16px; z-index: 1000;
+      display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+    }
+    .toast {
+      padding: 12px 16px; border-radius: 6px; font-size: 14px; font-weight: 500;
+      box-shadow: var(--shadow); animation: slideIn .2s ease;
+      max-width: 360px; pointer-events: auto;
+    }
+    .toast.out { animation: fadeOut .2s ease forwards; }
+    .toast-success { background: var(--green); color: white; }
+    .toast-error { background: var(--red); color: white; }
+
+    /* ── Loading ── */
+    .loading { text-align: center; padding: 48px; color: var(--g400); font-size: 14px; }
+    .spinner {
+      width: 28px; height: 28px; border: 3px solid var(--g200);
+      border-top-color: var(--blue); border-radius: 50%;
+      animation: spin .6s linear infinite; margin: 0 auto 12px;
+    }
+    .hint { font-size: 12px; color: var(--g400); margin-top: 8px; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .setting-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .setting-label { min-width: auto; }
+      .schedule-row { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .nav { padding: 0 16px; }
+      .main { padding: 16px; }
+    }
+
+    /* ── Animations ── */
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .4; } }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toasts"></div>
+  <div id="app"></div>
+
+<script>
+const REPO = 'Maelsen/hubspot-daily-report';
+const API = 'https://api.github.com';
+const WF_PATH = '.github/workflows/daily-report.yml';
+const DAYS = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+const TZ_LIST = [
+  'Europe/Berlin','Europe/Vienna','Europe/Zurich','Europe/London',
+  'Europe/Paris','Europe/Amsterdam','Europe/Rome','Europe/Madrid',
+  'Europe/Prague','Europe/Warsaw','Europe/Stockholm','Europe/Helsinki'
+];
+
+let token = localStorage.getItem('hub_token');
+let S = {};
+
+// ── API ─────────────────────────────────────
+function hdrs() {
+  return { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' };
+}
+
+async function api(method, path, body) {
+  const r = await fetch(API + path, { method, headers: hdrs(), body: body ? JSON.stringify(body) : undefined });
+  if (!r.ok && r.status !== 204) {
+    const e = await r.json().catch(() => ({}));
+    throw new Error(e.message || `HTTP ${r.status}`);
+  }
+  return r.status === 204 ? {} : r.json();
+}
+
+async function getVar(n) {
+  try { return (await api('GET', `/repos/${REPO}/actions/variables/${n}`)).value || ''; }
+  catch { return ''; }
+}
+
+async function setVar(n, v) {
+  try { await api('PATCH', `/repos/${REPO}/actions/variables/${n}`, { name: n, value: v }); }
+  catch { await api('POST', `/repos/${REPO}/actions/variables`, { name: n, value: v }); }
+}
+
+function b64dec(s) {
+  const bin = atob(s.replace(/\n/g, ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function b64enc(s) {
+  const bytes = new TextEncoder().encode(s);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin);
+}
+
+// ── Cron Helpers ────────────────────────────
+function parseCron(expr) {
+  const p = expr.trim().split(/\s+/);
+  const minute = parseInt(p[0]), hour = parseInt(p[1]);
+  const days = [];
+  if (p[4] !== '*') {
+    for (const part of p[4].split(',')) {
+      if (part.includes('-')) {
+        const [s, e] = part.split('-').map(Number);
+        for (let i = s; i <= e; i++) days.push(i === 7 ? 0 : i);
+      } else days.push(parseInt(part) === 7 ? 0 : parseInt(part));
+    }
+  }
+  return { minute, hour, days };
+}
+
+function buildCron(min, hr, days) {
+  const sorted = [...new Set(days)].sort((a, b) => a - b);
+  if (sorted.length === 0) return `${min} ${hr} * * *`;
+  const ranges = [];
+  let s = sorted[0], e = sorted[0];
+  for (let i = 1; i < sorted.length; i++) {
+    if (sorted[i] === e + 1) e = sorted[i];
+    else { ranges.push(s === e ? `${s}` : `${s}-${e}`); s = sorted[i]; e = sorted[i]; }
+  }
+  ranges.push(s === e ? `${s}` : `${s}-${e}`);
+  return `${min} ${hr} * * ${ranges.join(',')}`;
+}
+
+function tzOffset(tz) {
+  const now = new Date();
+  const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+  const loc = new Date(now.toLocaleString('en-US', { timeZone: tz }));
+  return Math.round((loc - utc) / 3600000);
+}
+
+function utcToLocal(h, m, off) {
+  let lh = h + off;
+  if (lh >= 24) lh -= 24;
+  if (lh < 0) lh += 24;
+  return { hour: lh, minute: m };
+}
+
+function localToUtc(h, m, off) {
+  let uh = h - off, ds = 0;
+  if (uh >= 24) { uh -= 24; ds = 1; }
+  if (uh < 0) { uh += 24; ds = -1; }
+  return { hour: uh, minute: m, dayShift: ds };
+}
+
+function shiftDays(days, shift) {
+  if (!shift) return days;
+  return days.map(d => { let n = d + shift; if (n > 6) n -= 7; if (n < 0) n += 7; return n; });
+}
+
+// ── Auth ────────────────────────────────────
+async function handleLogin(e) {
+  e.preventDefault();
+  const inp = document.getElementById('token-input');
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('login-error');
+  const t = inp.value.trim();
+  if (!t) return;
+  btn.disabled = true; btn.textContent = 'Wird geprüft...'; err.textContent = '';
+  try {
+    token = t;
+    await api('GET', `/repos/${REPO}`);
+    localStorage.setItem('hub_token', t);
+    showDashboard();
+  } catch {
+    err.textContent = 'Ungültiger Zugangsschlüssel oder fehlende Berechtigungen.';
+    token = null; btn.disabled = false; btn.textContent = 'Anmelden';
+  }
+}
+
+function logout() {
+  localStorage.removeItem('hub_token');
+  token = null;
+  showLogin();
+}
+
+// ── Views ───────────────────────────────────
+function showLogin() {
+  document.getElementById('app').innerHTML = `
+    <div class="login-wrap">
+      <div class="login-card">
+        <div class="accent"></div>
+        <div class="body">
+          <h1>HubSpot Reports</h1>
+          <p class="sub">Verwaltungspanel</p>
+          <form onsubmit="handleLogin(event)">
+            <label for="token-input">Zugangsschlüssel</label>
+            <input type="password" id="token-input" placeholder="ghp_..." autocomplete="off"
+              style="margin-bottom:16px; font-family: 'DM Mono', monospace; letter-spacing: .02em;">
+            <button type="submit" id="login-btn" class="btn btn-primary" style="width:100%">Anmelden</button>
+          </form>
+          <p id="login-error" style="color:var(--red); font-size:13px; margin-top:12px;"></p>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('token-input')?.focus();
+}
+
+async function showDashboard() {
+  document.getElementById('app').innerHTML = `
+    <nav class="nav">
+      <div class="nav-brand">HubSpot Reports</div>
+      <button class="btn btn-secondary btn-sm" onclick="logout()">Abmelden</button>
+    </nav>
+    <main class="main" id="main">
+      <div class="loading"><div class="spinner"></div>Daten werden geladen...</div>
+    </main>`;
+  try {
+    await loadData();
+    render();
+  } catch (err) {
+    document.getElementById('main').innerHTML = `
+      <div class="card"><div class="card-body">
+        <p style="color:var(--red)">Fehler beim Laden: ${err.message}</p>
+        <button class="btn btn-secondary" style="margin-top:12px" onclick="showDashboard()">Erneut versuchen</button>
+      </div></div>`;
+  }
+}
+
+// ── Data ────────────────────────────────────
+async function loadData() {
+  const [emailTo, pipeline, tz, excluded, paused, wf, runs] = await Promise.all([
+    getVar('EMAIL_TO'), getVar('PIPELINE_NAME'), getVar('TIMEZONE'),
+    getVar('EXCLUDED_STAGES'), getVar('PAUSED'),
+    api('GET', `/repos/${REPO}/contents/${WF_PATH}`),
+    api('GET', `/repos/${REPO}/actions/runs?per_page=10`)
+  ]);
+  const yaml = b64dec(wf.content);
+  const dm = yaml.match(/Tagesbericht.*\n\s*-\s*cron:\s*'([^']+)'/);
+  const wm = yaml.match(/Wochenbericht.*\n\s*-\s*cron:\s*'([^']+)'/);
+  S = {
+    emails: emailTo.split(',').map(e => e.trim()).filter(Boolean),
+    pipeline: pipeline || 'LinkedIn',
+    tz: tz || 'Europe/Berlin',
+    excluded: (excluded || '').trim(),
+    paused: paused === 'true',
+    dailyCron: dm ? dm[1] : '0 16 * * 1-5',
+    weeklyCron: wm ? wm[1] : '5 16 * * 5',
+    yaml, sha: wf.sha,
+    runs: runs.workflow_runs || [],
+    off: tzOffset(tz || 'Europe/Berlin')
+  };
+}
+
+// ── Render ──────────────────────────────────
+function render() {
+  document.getElementById('main').innerHTML = `
+    <div id="sec-status">${rStatus()}</div>
+    <div id="sec-email">${rEmails()}</div>
+    <div id="sec-settings">${rSettings()}</div>
+    <div id="sec-schedule">${rSchedule()}</div>
+    <div id="sec-actions">${rActions()}</div>
+    <div id="sec-runs">${rRuns()}</div>`;
+}
+
+function rStatus() {
+  const on = !S.paused;
+  return `<div class="card">
+    <div class="card-header">
+      <h2>Status</h2>
+      <button class="btn btn-sm ${on ? 'btn-secondary' : 'btn-primary'}" onclick="togglePause()">
+        ${on ? 'Pausieren' : 'Aktivieren'}</button>
+    </div>
+    <div class="card-body">
+      <div class="status ${on ? 'status-active' : 'status-paused'}">
+        <span class="status-dot"></span>${on ? 'Berichte aktiv' : 'Berichte pausiert'}
+      </div>
+      ${S.paused ? '<p class="hint" style="margin-top:8px">Geplante Berichte werden nicht versendet. Manuelles Senden bleibt aktiv.</p>' : ''}
+    </div></div>`;
+}
+
+function rEmails() {
+  const chips = S.emails.map((e, i) =>
+    `<div class="chip">${esc(e)}<button onclick="removeEmail(${i})" title="Entfernen">&times;</button></div>`
+  ).join('');
+  return `<div class="card">
+    <div class="card-header"><h2>Empfaenger</h2></div>
+    <div class="card-body">
+      <div class="chips">${chips || '<span style="color:var(--g400);font-size:14px">Keine Empfaenger konfiguriert</span>'}</div>
+      <div class="inline-form">
+        <input type="email" id="new-email" placeholder="neue@email.de" onkeydown="if(event.key==='Enter'){event.preventDefault();addEmail();}">
+        <button class="btn btn-secondary btn-sm" onclick="addEmail()">Hinzufuegen</button>
+      </div>
+    </div></div>`;
+}
+
+function rSettings() {
+  const tzOpts = TZ_LIST.map(t => `<option value="${t}"${t===S.tz?' selected':''}>${t}</option>`).join('');
+  return `<div class="card">
+    <div class="card-header"><h2>Einstellungen</h2></div>
+    <div class="card-body">
+      <div class="setting-row">
+        <span class="setting-label">Pipeline</span>
+        <div class="setting-value"><div class="inline-form">
+          <input type="text" id="inp-pipeline" value="${esc(S.pipeline)}">
+          <button class="btn btn-secondary btn-sm" onclick="saveSetting('PIPELINE_NAME','inp-pipeline','pipeline')">Speichern</button>
+        </div></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Zeitzone</span>
+        <div class="setting-value"><div class="inline-form">
+          <select id="inp-tz">${tzOpts}</select>
+          <button class="btn btn-secondary btn-sm" onclick="saveTz()">Speichern</button>
+        </div></div>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">Ausgeschlossene Stufen</span>
+        <div class="setting-value"><div class="inline-form">
+          <input type="text" id="inp-excluded" value="${esc(S.excluded)}" placeholder="Keine">
+          <button class="btn btn-secondary btn-sm" onclick="saveSetting('EXCLUDED_STAGES','inp-excluded','excluded')">Speichern</button>
+        </div></div>
+      </div>
+    </div></div>`;
+}
+
+function rSchedule() {
+  const dp = parseCron(S.dailyCron), wp = parseCron(S.weeklyCron);
+  const dl = utcToLocal(dp.hour, dp.minute, S.off), wl = utcToLocal(wp.hour, wp.minute, S.off);
+  const dt = pad(dl.hour)+':'+pad(dl.minute), wt = pad(wl.hour)+':'+pad(wl.minute);
+  const dayBtns = (pfx, active) => DAYS.map((n,i) =>
+    `<button type="button" class="day-btn${active.includes(i)?' active':''}" onclick="toggleDay(this)" data-day="${i}">${n}</button>`
+  ).join('');
+  return `<div class="card">
+    <div class="card-header"><h2>Zeitplan</h2></div>
+    <div class="card-body">
+      <div class="schedule-block">
+        <h3>Tagesbericht</h3>
+        <div class="schedule-row">
+          <span class="schedule-label">Uhrzeit</span>
+          <input type="time" id="daily-time" value="${dt}" style="width:120px">
+        </div>
+        <div class="schedule-row">
+          <span class="schedule-label">Tage</span>
+          <div class="days" id="daily-days">${dayBtns('daily', dp.days)}</div>
+        </div>
+        <div style="margin-top:12px;text-align:right">
+          <button class="btn btn-secondary btn-sm" onclick="saveSchedule('daily')">Speichern</button>
+        </div>
+      </div>
+      <div class="schedule-block">
+        <h3>Wochenbericht</h3>
+        <div class="schedule-row">
+          <span class="schedule-label">Uhrzeit</span>
+          <input type="time" id="weekly-time" value="${wt}" style="width:120px">
+        </div>
+        <div class="schedule-row">
+          <span class="schedule-label">Tage</span>
+          <div class="days" id="weekly-days">${dayBtns('weekly', wp.days)}</div>
+        </div>
+        <div style="margin-top:12px;text-align:right">
+          <button class="btn btn-secondary btn-sm" onclick="saveSchedule('weekly')">Speichern</button>
+        </div>
+      </div>
+      <p class="hint">Zeitzone: ${esc(S.tz)} (UTC${S.off>=0?'+':''}${S.off})</p>
+    </div></div>`;
+}
+
+function rActions() {
+  return `<div class="card">
+    <div class="card-header"><h2>Berichte manuell senden</h2></div>
+    <div class="card-body"><div class="actions-row">
+      <button class="btn btn-primary" id="trig-daily" onclick="triggerReport('daily')">Tagesbericht senden</button>
+      <button class="btn btn-primary" id="trig-weekly" onclick="triggerReport('weekly')">Wochenbericht senden</button>
+    </div></div></div>`;
+}
+
+function rRuns() {
+  if (!S.runs.length) return `<div class="card">
+    <div class="card-header"><h2>Letzte Berichte</h2></div>
+    <div class="card-body"><p style="color:var(--g400);font-size:14px">Noch keine Berichte vorhanden.</p></div></div>`;
+  const items = S.runs.map(r => {
+    const d = new Date(r.created_at).toLocaleString('de-DE', {
+      day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit', timeZone: S.tz
+    });
+    let cls = 'skipped';
+    if (r.conclusion === 'success') cls = 'success';
+    else if (r.conclusion === 'failure') cls = 'failure';
+    else if (r.status === 'in_progress' || r.status === 'queued') cls = 'running';
+    const jobs = (r.name || '').includes('weekly') ? 'Wochenbericht' :
+                 (r.name || '').includes('daily') ? 'Tagesbericht' : r.display_title || r.name || 'Report';
+    return `<li class="run-item">
+      <span class="run-dot ${cls}"></span>
+      <span class="run-date">${d}</span>
+      <span class="run-name">${esc(jobs)}</span>
+      <a class="run-link" href="${r.html_url}" target="_blank" rel="noopener">Details</a>
+    </li>`;
+  }).join('');
+  return `<div class="card">
+    <div class="card-header">
+      <h2>Letzte Berichte</h2>
+      <button class="btn btn-secondary btn-sm" onclick="refreshRuns()">Aktualisieren</button>
+    </div>
+    <div class="card-body"><ul class="run-list">${items}</ul></div></div>`;
+}
+
+// ── Helpers ─────────────────────────────────
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function pad(n) { return String(n).padStart(2, '0'); }
+
+function toast(msg, type = 'success') {
+  const c = document.getElementById('toasts');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  c.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 200); }, 2800);
+}
+
+// ── Actions ─────────────────────────────────
+window.handleLogin = handleLogin;
+window.logout = logout;
+window.showDashboard = showDashboard;
+
+window.togglePause = async () => {
+  try {
+    S.paused = !S.paused;
+    await setVar('PAUSED', S.paused ? 'true' : 'false');
+    document.getElementById('sec-status').innerHTML = rStatus();
+    toast(S.paused ? 'Berichte pausiert' : 'Berichte aktiviert');
+  } catch (e) { S.paused = !S.paused; toast('Fehler: ' + e.message, 'error'); }
+};
+
+window.addEmail = async () => {
+  const inp = document.getElementById('new-email');
+  const email = inp.value.trim();
+  if (!email || !email.includes('@')) { toast('Bitte gueltige Email eingeben', 'error'); return; }
+  if (S.emails.includes(email)) { toast('Email bereits vorhanden', 'error'); return; }
+  try {
+    S.emails.push(email);
+    await setVar('EMAIL_TO', S.emails.join(','));
+    document.getElementById('sec-email').innerHTML = rEmails();
+    toast('Email hinzugefuegt');
+  } catch (e) { S.emails.pop(); toast('Fehler: ' + e.message, 'error'); }
+};
+
+window.removeEmail = async (i) => {
+  const removed = S.emails[i];
+  try {
+    S.emails.splice(i, 1);
+    await setVar('EMAIL_TO', S.emails.join(',') || ' ');
+    document.getElementById('sec-email').innerHTML = rEmails();
+    toast(removed + ' entfernt');
+  } catch (e) { S.emails.splice(i, 0, removed); toast('Fehler: ' + e.message, 'error'); }
+};
+
+window.saveSetting = async (varName, inputId, key) => {
+  const v = document.getElementById(inputId).value.trim() || ' ';
+  try {
+    await setVar(varName, v);
+    S[key] = v.trim();
+    toast('Gespeichert');
+  } catch (e) { toast('Fehler: ' + e.message, 'error'); }
+};
+
+window.saveTz = async () => {
+  const tz = document.getElementById('inp-tz').value;
+  try {
+    await setVar('TIMEZONE', tz);
+    S.tz = tz; S.off = tzOffset(tz);
+    document.getElementById('sec-schedule').innerHTML = rSchedule();
+    toast('Zeitzone gespeichert');
+  } catch (e) { toast('Fehler: ' + e.message, 'error'); }
+};
+
+window.toggleDay = (btn) => { btn.classList.toggle('active'); };
+
+window.saveSchedule = async (type) => {
+  const time = document.getElementById(type + '-time').value;
+  const [lh, lm] = time.split(':').map(Number);
+  const btns = document.querySelectorAll(`#${type}-days .day-btn.active`);
+  let days = [...btns].map(b => parseInt(b.dataset.day));
+  if (!days.length) { toast('Mindestens ein Tag muss gewaehlt sein', 'error'); return; }
+  const { hour, minute, dayShift } = localToUtc(lh, lm, S.off);
+  const utcDays = shiftDays(days, dayShift);
+  const newCron = buildCron(minute, hour, utcDays);
+  const oldCron = type === 'daily' ? S.dailyCron : S.weeklyCron;
+  if (newCron === oldCron) { toast('Keine Aenderungen'); return; }
+  try {
+    const newYaml = S.yaml.split(oldCron).join(newCron);
+    await api('PUT', `/repos/${REPO}/contents/${WF_PATH}`, {
+      message: `Update ${type === 'daily' ? 'Tagesbericht' : 'Wochenbericht'} Zeitplan`,
+      content: b64enc(newYaml), sha: S.sha
+    });
+    S.yaml = newYaml;
+    if (type === 'daily') S.dailyCron = newCron; else S.weeklyCron = newCron;
+    const f = await api('GET', `/repos/${REPO}/contents/${WF_PATH}`);
+    S.sha = f.sha;
+    toast('Zeitplan gespeichert');
+  } catch (e) { toast('Fehler: ' + e.message, 'error'); }
+};
+
+window.triggerReport = async (type) => {
+  const btn = document.getElementById('trig-' + type);
+  const orig = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Wird gesendet...';
+  try {
+    await api('POST', `/repos/${REPO}/actions/workflows/daily-report.yml/dispatches`, {
+      ref: 'main', inputs: { report_type: type === 'weekly' ? 'weekly' : 'daily' }
+    });
+    toast((type === 'weekly' ? 'Wochenbericht' : 'Tagesbericht') + ' wird versendet');
+    setTimeout(refreshRuns, 4000);
+  } catch (e) { toast('Fehler: ' + e.message, 'error'); }
+  finally { btn.disabled = false; btn.textContent = orig; }
+};
+
+window.refreshRuns = async () => {
+  try {
+    const d = await api('GET', `/repos/${REPO}/actions/runs?per_page=10`);
+    S.runs = d.workflow_runs || [];
+    document.getElementById('sec-runs').innerHTML = rRuns();
+  } catch (e) { toast('Fehler beim Aktualisieren', 'error'); }
+};
+
+// ── Init ────────────────────────────────────
+token ? showDashboard() : showLogin();
+</script>
+</body>
+</html>
