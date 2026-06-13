@@ -1,0 +1,31 @@
+name: Keep Alive
+
+# Verhindert dass GitHub die Reports nach 60 Tagen Repo-Inaktivitaet
+# automatisch deaktiviert. Pusht monatlich einen leeren Commit und
+# re-enabled den Report-Workflow zur Sicherheit.
+
+on:
+  schedule:
+    - cron: '0 9 1 * *'
+  workflow_dispatch:
+
+jobs:
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Empty commit + push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit --allow-empty -m "chore: keep-alive (monthly)"
+          git push
+      - name: Re-enable report workflow (Sicherheitsnetz)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow enable "HubSpot Reports" --repo ${{ github.repository }}
